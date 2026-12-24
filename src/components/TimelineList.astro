@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { TimelineItem } from '../data/portfolio';
+
+interface Props {
+    items: TimelineItem[];
+}
+
+const { items } = Astro.props;
+
+function isExternal(url?: string): boolean {
+    return Boolean(url && /^https?:\/\//i.test(url));
+}
+---
+
+<div class="item-list">
+    {items.map((item) => {
+        const external = isExternal(item.link);
+        return (
+            <div class="item">
+                <div class="item-date">{item.date}</div>
+                <div class="item-content">
+                    <h3>
+                        {item.link ? (
+                            <a
+                                href={item.link}
+                                class={external ? 'external-link' : 'internal-link'}
+                                target={external ? '_blank' : undefined}
+                                rel={external ? 'noopener noreferrer' : undefined}
+                            >
+                                {item.title}
+                            </a>
+                        ) : (
+                            item.title
+                        )}
+                        {item.badge && <span class="item-badge">{item.badge}</span>}
+                    </h3>
+                    {item.description && <p>{item.description}</p>}
+                    {item.images && item.images.length > 0 && (
+                        <div class="image-gallery">
+                            {item.images.map((img) => (
+                                <button
+                                    type="button"
+                                    class="gallery-thumb"
+                                    data-lightbox-src={img.src.src}
+                                    data-lightbox-alt={img.alt}
+                                    aria-label={`View ${img.alt}`}
+                                >
+                                    <Image
+                                        src={img.src}
+                                        alt={img.alt}
+                                        height={176}
+                                        format="webp"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        );
+    })}
+</div>

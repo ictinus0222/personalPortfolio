@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { portfolioData } from '../data/portfolio';
+
+interface Props {
+    title?: string;
+    description?: string;
+}
+
+const {
+    title = portfolioData.site.title,
+    description = portfolioData.site.description,
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content="/og-image.jpg">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content="/og-image.jpg">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" sizes="256x256">
+    <link rel="icon" type="image/png" href="/favicon-32x32.png?v=2" sizes="32x32">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+
+    <script is:inline>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <Header />
+
+        <main>
+            <slot />
+        </main>
+
+        <Footer />
+    </div>
+
+    <Lightbox />
+
+    <script is:inline>
+        (function () {
+            function getEffectiveTheme() {
+                var explicit = document.documentElement.getAttribute('data-theme');
+                if (explicit === 'dark' || explicit === 'light') return explicit;
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+
+            var themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                var syncLabel = function () {
+                    var label = getEffectiveTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+                    themeBtn.setAttribute('aria-label', label);
+                    themeBtn.setAttribute('title', label);
+                };
+                syncLabel();
+                themeBtn.addEventListener('click', function () {
+                    var next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', next);
+                    try {
+                        localStorage.setItem('theme', next);
+                    } catch (e) {}
+                    syncLabel();
+                });
+            }
+
+            var dialog = document.getElementById('lightbox');
+            if (dialog) {
+                var dialogImg = dialog.querySelector('.lightbox-img');
+                var closeBtn = dialog.querySelector('.lightbox-close');
+                document.addEventListener('click', function (e) {
+                    var trigger = e.target.closest('[data-lightbox-src]');
+                    if (!trigger) return;
+                    dialogImg.src = trigger.getAttribute('data-lightbox-src') || '';
+                    dialogImg.alt = trigger.getAttribute('data-lightbox-alt') || '';
+                    dialog.showModal();
+                });
+                closeBtn.addEventListener('click', function () {
+                    dialog.close();
+                });
+                dialog.addEventListener('click', function (e) {
+                    if (e.target === dialog) dialog.close();
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>

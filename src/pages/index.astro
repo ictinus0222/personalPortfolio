@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TimelineList from '../components/TimelineList.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import ContactGrid from '../components/ContactGrid.astro';
+import { portfolioData, type TimelineItem } from '../data/portfolio';
+
+const writingEntries = (await getCollection('writing', ({ data }) => !data.draft))
+    .sort((a, b) => a.data.order - b.data.order);
+
+const writingItems: TimelineItem[] = [
+    ...writingEntries.map((entry) => ({
+        date: entry.data.date,
+        title: entry.data.title,
+        description: entry.data.description,
+        badge: entry.data.badge,
+        link: `/writing/${entry.id}`,
+    })),
+    ...(portfolioData.writing.externalPosts ?? []),
+];
+---
+
+<BaseLayout>
+    <section id="about" aria-label="About">
+        <p class="about-text">{portfolioData.about.text}</p>
+    </section>
+
+    <section id="experience">
+        <h2>Experience</h2>
+        <TimelineList items={portfolioData.experience} />
+    </section>
+
+    <section id="projects">
+        <h2>Projects</h2>
+        <TimelineList items={portfolioData.projects} />
+    </section>
+
+    <section id="writing">
+        <h2>Writing</h2>
+        {portfolioData.writing.featured && (
+            <FeaturedCard item={portfolioData.writing.featured} />
+        )}
+        <TimelineList items={writingItems} />
+    </section>
+
+    <section id="speaking">
+        <h2>Speaking</h2>
+        {portfolioData.speaking.featured && (
+            <FeaturedCard item={portfolioData.speaking.featured} />
+        )}
+        <TimelineList items={portfolioData.speaking.talks} />
+    </section>
+
+    <section id="podcasts">
+        <h2>Podcasts</h2>
+        <TimelineList items={portfolioData.podcasts} />
+    </section>
+
+    <section id="side-projects">
+        <h2>Side Projects</h2>
+        <TimelineList items={portfolioData.sideProjects} />
+    </section>
+
+    <section id="education">
+        <h2>Education</h2>
+        <TimelineList items={portfolioData.education} />
+    </section>
+
+    <section id="contact">
+        <h2>Contact</h2>
+        <ContactGrid socials={portfolioData.socials} />
+    </section>
+</BaseLayout>

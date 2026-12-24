@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import type { FeaturedItem } from '../data/portfolio';
+
+interface Props {
+    item: FeaturedItem;
+}
+
+const { item } = Astro.props;
+const external = /^https?:\/\//i.test(item.link);
+---
+
+<a
+    href={item.link}
+    class="featured-post"
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+>
+    <Image
+        src={item.image}
+        alt={item.alt}
+        width={320}
+        format="webp"
+        class="featured-img"
+        loading="lazy"
+        decoding="async"
+    />
+    <div class="featured-info">
+        <h3>{item.title}</h3>
+        <span>{item.info}</span>
+    </div>
+</a>

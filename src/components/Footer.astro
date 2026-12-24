@@ -1,0 +1,10 @@
+---
+import { portfolioData } from '../data/portfolio';
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+    <span>&copy; {year} {portfolioData.profile.name}</span>
+    <span class="footer-tagline">{portfolioData.site.title}</span>
+</footer>

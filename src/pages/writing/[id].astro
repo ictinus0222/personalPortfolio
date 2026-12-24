@@ -1,0 +1,55 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { portfolioData } from '../../data/portfolio';
+
+export async function getStaticPaths() {
+    const entries = await getCollection('writing', ({ data }) => !data.draft);
+    return entries.map((entry) => ({
+        params: { id: entry.id },
+        props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+    title={`${entry.data.title} — ${portfolioData.site.title}`}
+    description={entry.data.description}
+>
+    <a href="/#writing" class="back-link">&larr; Back to portfolio</a>
+
+    <article>
+        <div class="article-header">
+            <div class="article-meta">
+                <span>{entry.data.date}</span>
+                {entry.data.badge && <span class="item-badge">{entry.data.badge}</span>}
+            </div>
+            <h1 class="article-title">{entry.data.title}</h1>
+            <p class="article-subtitle">{entry.data.description}</p>
+            {entry.data.links && entry.data.links.length > 0 && (
+                <div class="article-links">
+                    {entry.data.links.map((item) => {
+                        const external = /^https?:\/\//i.test(item.url);
+                        return (
+                            <a
+                                href={item.url}
+                                class="article-link-pill"
+                                target={external ? '_blank' : undefined}
+                                rel={external ? 'noopener noreferrer' : undefined}
+                            >
+                                {item.label} <span aria-hidden="true">{external ? '↗' : '→'}</span>
+                            </a>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+
+        <div class="prose">
+            <Content />
+        </div>
+    </article>
+</BaseLayout>

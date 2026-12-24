@@ -1,0 +1,26 @@
+---
+import type { SocialItem } from '../data/portfolio';
+
+interface Props {
+    socials: SocialItem[];
+}
+
+const { socials } = Astro.props;
+---
+
+<div class="contact-grid">
+    {socials.map((social) => {
+        const external = /^https?:\/\//i.test(social.link);
+        return (
+            <a
+                href={social.link}
+                class="contact-item"
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+            >
+                <span class="contact-label">{social.name}</span>
+                <span class="contact-value">{social.value}</span>
+            </a>
+        );
+    })}
+</div>

@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { portfolioData } from '../data/portfolio';
+
+const { name, title, email, resume, profilePic } = portfolioData.profile;
+---
+
+<header>
+    <div class="header-main">
+        <Image
+            src={profilePic}
+            alt={name}
+            width={128}
+            height={128}
+            format="webp"
+            class="profile-pic"
+            loading="eager"
+            decoding="async"
+        />
+        <div class="header-info">
+            <h1><a href="/">{name}</a></h1>
+            <p>{title}</p>
+            <div class="header-links">
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+                {email && resume && <span class="header-sep" aria-hidden="true">&middot;</span>}
+                {resume && (
+                    <a href={resume} target="_blank" rel="noopener noreferrer" class="header-resume">
+                        Resume <span aria-hidden="true">&#8599;</span>
+                    </a>
+                )}
+            </div>
+        </div>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+    </button>
+</header>
